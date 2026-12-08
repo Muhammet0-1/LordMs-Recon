@@ -1,0 +1,9 @@
+id: synthetic-oast
+info:
+  name: OAST
+  author: test
+  severity: high
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/?u={{interactsh-url}}"

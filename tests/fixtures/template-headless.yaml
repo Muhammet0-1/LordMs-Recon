@@ -1,0 +1,10 @@
+id: synthetic-headless
+info:
+  name: Headless
+  author: test
+  severity: info
+headless:
+  - steps:
+      - action: navigate
+        args:
+          url: "{{BaseURL}}"

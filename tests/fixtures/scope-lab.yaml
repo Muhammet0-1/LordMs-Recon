@@ -1,0 +1,23 @@
+program:
+  name: "Local Lab"
+  platform: "Local"
+authorization:
+  basis: "Own machine"
+  status: "AUTHORIZED"
+scope:
+  in_scope:
+    - type: ip
+      value: "127.0.0.1"
+    - type: domain
+      value: "localhost"
+  out_of_scope: []
+testing:
+  automation: "allowed"
+  rate_limits: "5 rps"
+third_party:
+  policy: "out of scope"
+workflow:
+  status: "READY_FOR_SCOPE_GUARD"
+execution_profile:
+  max_concurrency: 2
+ambiguities: []

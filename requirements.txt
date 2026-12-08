@@ -1,3 +1,2 @@
-# The core CLI uses only the Python standard library.
-# Optional local dashboard support:
-Flask>=3.0,<4
+# Runtime dependency (also declared in pyproject.toml):
+PyYAML>=6.0,<7

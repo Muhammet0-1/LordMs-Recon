@@ -1,0 +1,34 @@
+program:
+  name: "Example Program"
+  platform: "HackerOne"
+  program_url: "https://hackerone.example/example"
+  captured_at: "2026-12-08"
+authorization:
+  basis: "Synthetic test program"
+  status: "AUTHORIZED"
+scope:
+  in_scope:
+    - type: wildcard
+      value: "*.example.com"
+      notes: ""
+    - type: domain
+      value: "example.com"
+    - type: url
+      value: "https://portal.example.org/app"
+  out_of_scope:
+    - type: domain
+      value: "admin.example.com"
+      notes: "Explicit exclusion"
+    - type: wildcard
+      value: "*.corp.example.com"
+testing:
+  allowed: ["HTTP probing"]
+  prohibited: ["DoS"]
+  automation: "Automated tools allowed at low rate"
+  rate_limits: "5 requests per second"
+  account_requirements: ""
+third_party:
+  policy: "out of scope"
+workflow:
+  status: "READY_FOR_SCOPE_GUARD"
+ambiguities: []
