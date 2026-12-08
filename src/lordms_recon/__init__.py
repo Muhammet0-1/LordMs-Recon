@@ -1,3 +1,3 @@
-"""LordMs Recon public package."""
+"""LordMs Recon: scope-gated reconnaissance and research-value prioritization."""
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"

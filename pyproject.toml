@@ -4,29 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lordms-recon"
-version = "1.0.0"
-description = "Authorization-first reconnaissance and target-prioritization CLI for bug bounty workflows."
+version = "2.0.0"
+description = "Scope-gated reconnaissance and research-value prioritization CLI for authorized bug bounty work."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "Muhammet (LordMs)" }]
-keywords = ["cybersecurity", "reconnaissance", "bug-bounty", "subdomains", "security-automation"]
+keywords = ["cybersecurity", "reconnaissance", "bug-bounty", "scope", "subdomains", "security-automation"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "License :: OSI Approved :: MIT License",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Security",
 ]
-dependencies = []
-
-[project.optional-dependencies]
-dashboard = ["Flask>=3.0,<4"]
+dependencies = ["PyYAML>=6.0,<7"]
 
 [project.scripts]
 lordms-recon = "lordms_recon.cli:entrypoint"

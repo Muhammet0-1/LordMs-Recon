@@ -1,0 +1,14 @@
+id: synthetic-header-check
+info:
+  name: Synthetic header check
+  author: test
+  severity: info
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers:
+      - type: word
+        part: header
+        words:
+          - "X-Lab"

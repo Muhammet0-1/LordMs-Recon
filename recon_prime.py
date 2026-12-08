@@ -1,12 +1,10 @@
-"""Backward-compatible entry point for existing users.
+"""Backward-compatible script entry point.
 
 New installations should use the ``lordms-recon`` console command.
+Version 2 uses subcommands, for example ``lordms-recon run --scope scope.yaml``.
 """
 
 from lordms_recon.cli import entrypoint
-from lordms_recon.domain import build_output_folder, validate_domain
-from lordms_recon.reporting import write_html_report
-
 
 if __name__ == "__main__":
     raise SystemExit(entrypoint())
