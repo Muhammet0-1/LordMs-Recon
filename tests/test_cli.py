@@ -123,6 +123,15 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(manifest["scope"]["sha256"]), 64)
         self.assertEqual(cli("verify", str(folder))[0], EXIT_OK)
 
+    def test_url_only_host_is_never_probed(self):
+        with FakeTools() as tools:
+            code, out, err = cli("run", "--scope", AUTH, "--no-discovery", "--host", "portal.example.org:8080",
+                                 "--active", "--rate-limit", "3", "--output-root", str(self.root))
+            self.assertEqual(code, EXIT_OK, err)
+            self.assertEqual(tools.calls("httpx"), [])
+        report = json.loads((run_folder(self.root) / "report.json").read_text())
+        self.assertEqual([h["status"] for h in report["hosts"]], ["URL_SCOPE_ONLY"])
+
     def test_lab_run_with_explicit_hosts_and_thread_cap(self):
         with FakeTools() as tools:
             tools.output("httpx", httpx_line("http://127.0.0.1:8080", status_code=200))

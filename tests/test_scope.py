@@ -5,7 +5,7 @@ from pathlib import Path
 
 from lordms_recon.scope import (
     ACTIVE_AUTHORIZED, BLOCKED, IN_SCOPE, LAB, OUT_OF_SCOPE, PASSIVE, PASSIVE_ONLY, PROCEED, STOP, UNKNOWN,
-    ScopeError, classify_host, decide_activity, load_scope,
+    URL_ONLY, ScopeError, classify_host, decide_activity, load_scope,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -67,7 +67,7 @@ class ClassifyHostTests(unittest.TestCase):
         cases = {
             "example.com": IN_SCOPE,
             "api.example.com": IN_SCOPE,
-            "portal.example.org": IN_SCOPE,
+            "portal.example.org": URL_ONLY,
             "admin.example.com": OUT_OF_SCOPE,
             "vpn.corp.example.com": OUT_OF_SCOPE,
             "a.b.example.com": UNKNOWN,
@@ -99,6 +99,16 @@ class ClassifyHostTests(unittest.TestCase):
         self.assertEqual(classify_host(scope, "10.0.0.5").status, OUT_OF_SCOPE)
         self.assertEqual(classify_host(scope, "127.0.0.1").status, IN_SCOPE)
         self.assertEqual(classify_host(scope, "10.0.1.1").status, UNKNOWN)
+
+    def test_url_entry_never_authorizes_the_whole_host(self):
+        decision = classify_host(self.scope, "portal.example.org")
+        self.assertEqual(decision.matched, "url:https://portal.example.org/app")
+        self.assertIn("cannot enforce", decision.reason)
+        both = scope_from("""
+        scope:
+          in_scope: [{type: url, value: "https://a.example.com/x"}, {type: domain, value: "a.example.com"}]
+        """)
+        self.assertEqual(classify_host(both, "a.example.com").status, IN_SCOPE)
 
     def test_no_scope_means_unknown(self):
         self.assertEqual(classify_host(None, "example.com").status, UNKNOWN)
@@ -135,6 +145,9 @@ class DecideActivityTests(unittest.TestCase):
             "rate above interval": (BASE % ("allowed", "READY_FOR_SCOPE_GUARD", "execution_profile: {minimum_interval_seconds: 0.5}"), 5),
             "follow redirects": (BASE % ("allowed", "READY_FOR_SCOPE_GUARD", "execution_profile: {follow_redirects: true}"), 1),
         }
+        for status in ("REVOKED", "UNAUTHORIZED", "UNKNOWN", "PASSIVE_ONLY", "USER_AUTHORIZED_NARROW_MANUAL_CHECKS"):
+            text = (BASE % ("allowed", "READY_FOR_SCOPE_GUARD", "")).replace("status: AUTHORIZED", f"status: {status}")
+            cases[f"authorization {status}"] = (text, 5)
         for name, (text, rate) in cases.items():
             with self.subTest(name=name):
                 decision = decide_activity(scope_from(text), active=True, rate_limit=rate)

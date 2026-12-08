@@ -21,9 +21,11 @@ yetkili bir programda kuralları kolayca çiğneyebiliyordu. Sürüm 2'de kural,
 | Kural | Nasıl uygulanıyor |
 | --- | --- |
 | Kapsam dosyası olmadan aktif trafik yok | `--active` için `--scope` zorunlu; yoksa `BLOCKED / STOP` |
+| Yetki açıkça olumlu olmalı | `authorization.status` tam olarak `AUTHORIZED` değilse (`REVOKED`, `UNKNOWN`, `PASSIVE_ONLY` vb.) `BLOCKED` |
 | Hız sınırı açıkça verilir | `--rate-limit` yoksa aktif iş başlamaz; programın `minimum_interval_seconds` değeri aşılırsa durur |
 | Otomasyon yasaksa durur | `testing.automation` boşsa veya "no scanner", "prohibited", "yasak" gibi ifadeler içeriyorsa `BLOCKED` |
 | Hariç tutulanlar her zaman kazanır | `out_of_scope` her derinlikte eşleşir, `in_scope`'tan önce bakılır |
+| URL girişi hostun tamamını açmaz | Host yalnızca bir `url` girişinde geçiyorsa `URL_SCOPE_ONLY` olur ve yoklanmaz; şema, port ve yol kısıtı host düzeyinde uygulanamaz |
 | Joker karakter kısıtlayıcı okunur | `*.example.com` varsayılan olarak tek seviye; derin eşleşme için `--wildcard-depth any` |
 | Yönlendirme takip edilmez | httpx `-fr` olmadan çalışır; host dışı `Location` yalnızca not edilir |
 | Üçüncü taraf kapsam miras almaz | CDN, SSO ve CNAME hedefleri `THIRD_PARTY_OR_UNKNOWN` olarak işaretlenir, yoklanmaz |
@@ -36,7 +38,7 @@ yetkili bir programda kuralları kolayca çiğneyebiliyordu. Sürüm 2'de kural,
 flowchart TD
     S[scope.yaml] --> G{Kapsam kapısı}
     G -->|PASSIVE| P[subfinder: pasif keşif]
-    P --> C[Host sınıflandırma<br/>IN_SCOPE / OUT_OF_SCOPE / THIRD_PARTY_OR_UNKNOWN]
+    P --> C[Host sınıflandırma<br/>IN_SCOPE / OUT_OF_SCOPE / URL_SCOPE_ONLY / THIRD_PARTY_OR_UNKNOWN]
     G -->|ACTIVE-AUTHORIZED veya LAB| C
     G -->|BLOCKED| X[Dur: trafik yok]
     C -->|yalnız IN_SCOPE| H[httpx: yönlendirme yok, hız sınırlı]
@@ -141,7 +143,7 @@ lordms-recon triage recon_example-program/20261208T101500Z --scope scope.yaml --
 **5. Karşılaştırma, doğrulama, görüntüleme.**
 
 ```bash
-lordms-recon diff recon_x/20261201T090000Z recon_x/20261208T090000Z --exit-code
+lordms-recon diff recon_x/20261201T090000Z recon_x/20261208T090000Z --exit-code   # yeni/kaybolan host ve hedefler
 lordms-recon verify recon_x/20261208T090000Z
 lordms-recon serve recon_x/20261208T090000Z --port 5000   # yalnız 127.0.0.1
 ```

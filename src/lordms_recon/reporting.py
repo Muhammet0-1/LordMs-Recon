@@ -105,6 +105,7 @@ def render_html(report: dict[str, Any]) -> str:
             ("HTTP targets", report["target_count"]),
             ("In scope", counts.get("IN_SCOPE", 0)),
             ("Out of scope", counts.get("OUT_OF_SCOPE", 0)),
+            ("URL entry only", counts.get("URL_SCOPE_ONLY", 0)),
             ("Unknown / third party", counts.get("THIRD_PARTY_OR_UNKNOWN", 0)),
             ("Scanner candidates", len(report.get("candidates", []))),
         ]

@@ -24,6 +24,9 @@ MAX_SCOPE_BYTES = 1_000_000
 IN_SCOPE = "IN_SCOPE"
 OUT_OF_SCOPE = "OUT_OF_SCOPE"
 UNKNOWN = "THIRD_PARTY_OR_UNKNOWN"
+# The host appears only inside a ``url`` entry. Probing is host-level and cannot
+# enforce the entry's scheme, port or path, so such hosts are never probed.
+URL_ONLY = "URL_SCOPE_ONLY"
 
 PASSIVE = "PASSIVE"
 ACTIVE_AUTHORIZED = "ACTIVE-AUTHORIZED"
@@ -37,6 +40,10 @@ STOP = "STOP"
 READY = "READY_FOR_SCOPE_GUARD"
 WORKFLOW_PASSIVE_ONLY = "PASSIVE_ONLY"
 NEEDS_REVIEW = "NEEDS_REVIEW"
+
+# Only an affirmative, recognised value authorizes active work. Anything else
+# (REVOKED, UNKNOWN, PASSIVE_ONLY, narrow manual grants, free text) blocks it.
+AUTHORIZED_STATUSES = frozenset({"AUTHORIZED"})
 
 LAB_PLATFORM_RE = re.compile(r"\b(local|lab|ctf)\b", re.IGNORECASE)
 
@@ -304,12 +311,23 @@ def classify_host(scope: Scope | None, host: str, *, wildcard_any_depth: bool = 
             return HostDecision(normalized, OUT_OF_SCOPE, f"{entry.type}:{entry.value}", "explicit out-of-scope entry")
 
     notes = []
+    url_match = None
     for entry in scope.in_scope:
         matched, note = _matches(entry, normalized, wildcard_any_depth)
+        if matched and entry.type == "url":
+            url_match = url_match or entry
+            continue
         if matched:
             return HostDecision(normalized, IN_SCOPE, f"{entry.type}:{entry.value}", "explicit in-scope entry")
         if note:
             notes.append(note)
+    if url_match:
+        return HostDecision(
+            normalized,
+            URL_ONLY,
+            f"url:{url_match.value}",
+            "only a URL entry names this host; host-level probing cannot enforce its scheme, port or path",
+        )
     reason = notes[0] if notes else "no in-scope entry matches; third-party or unknown ownership"
     return HostDecision(normalized, UNKNOWN, None, reason)
 
@@ -341,6 +359,10 @@ def decide_activity(
         blocked.reasons.append(f"workflow.status must be {READY}, got {status or 'empty'}")
     if not scope.authorization_status:
         blocked.reasons.append("authorization.status is empty")
+    elif scope.authorization_status.upper() not in AUTHORIZED_STATUSES:
+        blocked.reasons.append(
+            f"authorization.status must be one of {sorted(AUTHORIZED_STATUSES)}, got {scope.authorization_status}"
+        )
     if not scope.automation:
         blocked.reasons.append("testing.automation is empty; automation policy unknown")
     else:

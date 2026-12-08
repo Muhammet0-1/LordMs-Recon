@@ -55,6 +55,7 @@ def compare(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
         "removed_targets": sorted(before.keys() - after.keys()),
         "changed_targets": changed,
         "new_hosts": sorted(new_hosts.keys() - old_hosts.keys()),
+        "removed_hosts": sorted(old_hosts.keys() - new_hosts.keys()),
         "scope_changes": [
             {"host": h, "old": old_hosts[h], "new": new_hosts[h]}
             for h in sorted(old_hosts.keys() & new_hosts.keys())
@@ -69,6 +70,7 @@ def render_markdown(result: dict[str, Any]) -> str:
         ("New HTTP targets", result["added_targets"]),
         ("Gone HTTP targets", result["removed_targets"]),
         ("Newly discovered hosts", result["new_hosts"]),
+        ("Disappeared hosts", result.get("removed_hosts", [])),
     ]
     for title, items in sections:
         lines += [f"## {title} ({len(items)})", ""]
@@ -90,4 +92,6 @@ def render_markdown(result: dict[str, Any]) -> str:
 
 
 def has_changes(result: dict[str, Any]) -> bool:
-    return any(result[key] for key in ("added_targets", "removed_targets", "changed_targets", "new_hosts", "scope_changes"))
+    return any(result.get(key) for key in (
+        "added_targets", "removed_targets", "changed_targets", "new_hosts", "removed_hosts", "scope_changes",
+    ))

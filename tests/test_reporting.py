@@ -86,6 +86,15 @@ class DiffTests(unittest.TestCase):
         self.assertIn("status_code: `200` → `403`", render_markdown(result))
         self.assertFalse(has_changes(compare(old, old)))
 
+    def test_detects_disappeared_hosts(self):
+        host = {"host": "api.example.com", "status": "IN_SCOPE", "matched": "domain:x", "reason": "r"}
+        old = make_report([], hosts=[host])
+        new = build_report("lab", [], [], decide_activity(None, active=False, rate_limit=None).to_dict())
+        result = compare(old, new)
+        self.assertEqual(result["removed_hosts"], ["api.example.com"])
+        self.assertTrue(has_changes(result))
+        self.assertIn("Disappeared hosts (1)", render_markdown(result))
+
     def test_rejects_foreign_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "report.json"
